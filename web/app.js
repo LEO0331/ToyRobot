@@ -1,9 +1,7 @@
-import { initialState } from "../src/simulator.js";
-import {
-  getBoardCells,
-  parseScript,
-  runCommandWithLog,
-} from "../src/web-controller.js";
+import { initialState, runCommand } from "../src/simulator.js";
+import { setStatusBanner, renderScriptPreview, renderState, renderBoard, appendLog } from "./renderer.js";
+import { readScript, executeScript, createMetrics } from "./script-runner.js";
+import { defaultPresets, validateCustomPreset, MAX_CUSTOM_PRESETS } from "./presets.js";
 
 const commandInput = document.getElementById("command-input");
 const runCommandButton = document.getElementById("run-command");
@@ -12,11 +10,6 @@ const stepScriptButton = document.getElementById("step-script");
 const runScriptButton = document.getElementById("run-script");
 const resetScriptButton = document.getElementById("reset-script");
 const resetStateButton = document.getElementById("reset-state");
-const board = document.getElementById("board");
-const log = document.getElementById("log");
-const stateLine = document.getElementById("state-line");
-const latestStatus = document.getElementById("latest-status");
-const scriptPreview = document.getElementById("script-preview");
 const presetButtons = document.querySelectorAll(".preset");
 const runPresetButton = document.getElementById("run-preset");
 const selectedPresetLine = document.getElementById("selected-preset");
@@ -41,85 +34,16 @@ let scriptCommands = [];
 let scriptCursor = 0;
 let customPresetCount = 0;
 
-const presetStore = {
-  A: { label: "Example A", commands: "PLACE 0,0,NORTH\nMOVE\nREPORT" },
-  B: { label: "Example B", commands: "PLACE 0,0,NORTH\nLEFT\nREPORT" },
-  C: { label: "Example C", commands: "PLACE 1,2,EAST\nMOVE\nMOVE\nLEFT\nMOVE\nREPORT" },
-};
-
-function escapeHtml(text) {
-  return String(text)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
-}
-
-function setStatusBanner(status, message) {
-  latestStatus.classList.remove("success", "fail", "neutral");
-
-  if (status === "success") {
-    latestStatus.classList.add("success");
-  } else if (status === "fail") {
-    latestStatus.classList.add("fail");
-  } else {
-    latestStatus.classList.add("neutral");
-  }
-
-  latestStatus.textContent = message;
-}
-
-function renderScriptPreview() {
-  if (scriptCommands.length === 0) {
-    scriptPreview.innerHTML = "<li>No parsed script commands yet.</li>";
-    return;
-  }
-
-  scriptPreview.innerHTML = scriptCommands
-    .map((line, index) => {
-      const activeClass = index === scriptCursor ? "active-line" : "";
-      return `<li class="${activeClass}">${escapeHtml(line)}</li>`;
-    })
-    .join("");
-}
-
-function renderState() {
-  if (!state.Placed) {
-    stateLine.textContent = "Not placed";
-    return;
-  }
-
-  stateLine.textContent = `${state.x},${state.y},${state.f}`;
-}
-
-function renderBoard() {
-  const cells = getBoardCells(state);
-  board.innerHTML = cells
-    .map((cell) => {
-      const robot = cell.hasRobot
-        ? `<span class="robot" aria-label="Robot">${cell.robotGlyph}</span>`
-        : "";
-
-      return `<div class="cell"><span class="coord">(${cell.x},${cell.y})</span>${robot}</div>`;
-    })
-    .join("");
-}
-
-function appendLog({ commandText, status, message, reportOutput }) {
-  const item = document.createElement("li");
-  const statusClass = status === "success" ? "ok" : "bad";
-  const base = `[${status.toUpperCase()}] ${commandText} -> ${message}`;
-  item.className = statusClass;
-  item.innerHTML = `${escapeHtml(base)}${
-    reportOutput ? `<br><strong>${escapeHtml(reportOutput)}</strong>` : ""
-  }`;
-  log.prepend(item);
-}
+const presetStore = { ...defaultPresets };
+const metrics = createMetrics();
+let scriptError = null;
 
 function executeCommand(commandText) {
-  const result = runCommandWithLog(commandText, state);
+  const result = runCommand(commandText, state);
+  metrics.observe(result);
   state = result.state;
-  renderState();
-  renderBoard();
+  renderState(state);
+  renderBoard(state);
   setStatusBanner(result.status, result.message);
   appendLog({
     commandText,
@@ -127,29 +51,16 @@ function executeCommand(commandText) {
     message: result.message,
     reportOutput: result.reportOutput,
   });
+  return result;
 }
 
 function reloadScriptCommands() {
-  scriptCommands = parseScript(scriptInput.value);
+  const parsed = readScript(scriptInput.value);
+  scriptCommands = parsed.commands;
+  scriptError = parsed.error;
+  if (scriptError) setStatusBanner("fail", scriptError);
   scriptCursor = 0;
-  renderScriptPreview();
-}
-
-function runPresetByKey(presetKey) {
-  const preset = presetStore[presetKey];
-  if (!preset) {
-    setStatusBanner("fail", "Command failed: Preset not found");
-    return;
-  }
-
-  const commands = parseScript(preset.commands);
-  if (commands.length === 0) {
-    setStatusBanner("fail", "Command failed: Preset has no runnable commands");
-    return;
-  }
-
-  commands.forEach((command) => executeCommand(command));
-  setStatusBanner("success", `Command success: Ran preset ${preset.label}`);
+  renderScriptPreview(scriptCommands, scriptCursor);
 }
 
 function selectPreset(presetKey) {
@@ -169,48 +80,16 @@ function getSelectedPresetLabel() {
 }
 
 function runSelectedPresetFromScript() {
-  const commands = parseScript(scriptInput.value);
+  const { commands, error } = readScript(scriptInput.value);
+  if (error) { setStatusBanner("fail", error); return; }
 
   if (commands.length === 0) {
     setStatusBanner("fail", "Command failed: Selected preset has no commands");
     return;
   }
 
-  commands.forEach((command) => executeCommand(command));
-  setStatusBanner(
-    "success",
-    `Command success: Ran preset ${getSelectedPresetLabel() || "Script"}`,
-  );
-}
-
-function validateCustomPreset(name, commands) {
-  if (!name) {
-    return "Command failed: Preset name is required";
-  }
-
-  if (name.length > 40) {
-    return "Command failed: Preset name must be 40 characters or fewer";
-  }
-
-  const parsed = parseScript(commands);
-  if (parsed.length === 0) {
-    return "Command failed: Preset commands cannot be empty";
-  }
-
-  if (parsed[0].trim().split(/\s+/)[0] !== "PLACE") {
-    return "Command failed: First preset command must be PLACE";
-  }
-
-  let previewState = { ...initialState };
-  for (const line of parsed) {
-    const result = runCommandWithLog(line, previewState);
-    if (result.command === null) {
-      return `Command failed: Invalid command syntax in preset line "${line}"`;
-    }
-    previewState = result.state;
-  }
-
-  return null;
+  const result = executeScript(commands, executeCommand);
+  setStatusBanner(result.status, result.failed ? `Command failed: ${result.failed} of ${result.total} preset commands failed` : `Command success: Ran preset ${getSelectedPresetLabel() || "Script"}`);
 }
 
 function attachPresetButtonHandler(button) {
@@ -222,8 +101,8 @@ function attachPresetButtonHandler(button) {
 
 function resetRobotState() {
   state = { ...initialState };
-  renderState();
-  renderBoard();
+  renderState(state);
+  renderBoard(state);
   setStatusBanner("success", "Command success: Robot state reset");
   appendLog({
     commandText: "RESET",
@@ -263,6 +142,7 @@ stepScriptButton.addEventListener("click", () => {
     reloadScriptCommands();
   }
 
+  if (scriptError) return;
   if (scriptCursor >= scriptCommands.length) {
     setStatusBanner("fail", "Command failed: Script has no remaining commands");
     appendLog({
@@ -276,19 +156,21 @@ stepScriptButton.addEventListener("click", () => {
 
   executeCommand(scriptCommands[scriptCursor]);
   scriptCursor += 1;
-  renderScriptPreview();
+  renderScriptPreview(scriptCommands, scriptCursor);
 });
 
 runScriptButton.addEventListener("click", () => {
   reloadScriptCommands();
-  scriptCommands.forEach((command) => executeCommand(command));
+  if (scriptError) return;
+  const summary = executeScript(scriptCommands, executeCommand);
+  if (summary.failed) setStatusBanner("fail", `Command failed: ${summary.failed} of ${summary.total} script commands failed`);
   scriptCursor = scriptCommands.length;
-  renderScriptPreview();
+  renderScriptPreview(scriptCommands, scriptCursor);
 });
 
 resetScriptButton.addEventListener("click", () => {
   scriptCursor = 0;
-  renderScriptPreview();
+  renderScriptPreview(scriptCommands, scriptCursor);
   setStatusBanner("success", "Command success: Script cursor reset");
   appendLog({
     commandText: "SCRIPT",
@@ -342,6 +224,7 @@ saveCustomPresetButton.addEventListener("click", () => {
     return;
   }
 
+  if (customPresetCount >= MAX_CUSTOM_PRESETS) { setStatusBanner("fail", "Command failed: Custom preset limit reached"); return; }
   customPresetCount += 1;
   const presetKey = `CUSTOM_${customPresetCount}`;
   presetStore[presetKey] = {
@@ -368,8 +251,8 @@ helpToggle.addEventListener("click", () => {
   helpToggle.textContent = isHidden ? "Help" : "Close Help";
 });
 
-renderState();
-renderBoard();
+renderState(state);
+renderBoard(state);
 reloadScriptCommands();
 toggleControlMode(false);
 selectPreset("A");

@@ -1,16 +1,19 @@
-const { defineConfig } = require("@playwright/test");
+import { defineConfig } from "@playwright/test";
 
-module.exports = defineConfig({
+export default defineConfig({
   testDir: "./test/e2e",
-  retries: 1,
+  retries: 0,
+  workers: 1,
   use: {
     baseURL: "http://127.0.0.1:8080",
     headless: true,
+    viewport: { width: 1280, height: 900 },
+    trace: "retain-on-failure",
   },
   webServer: {
     command: "npm run web:start",
-    port: 8080,
-    reuseExistingServer: true,
+    url: "http://127.0.0.1:8080/",
+    reuseExistingServer: false,
     timeout: 120000,
   },
 });

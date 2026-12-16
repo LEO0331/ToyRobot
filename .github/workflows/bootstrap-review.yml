@@ -1,0 +1,29 @@
+name: Review native test and lock migration
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: node scripts/codemod-native-tests.js --write
+      - run: npm run format
+      - name: Emit reviewable public source and lock data
+        run: |
+          git diff --name-only | while read -r file; do
+            test -f "$file" || continue
+            node --input-type=module -e 'import fs from "node:fs";const f=process.argv[1];const b=fs.readFileSync(f).toString("base64");for(let i=0;i<b.length;i+=8000)console.log("REVIEW_DATA "+f+" "+b.slice(i,i+8000));' "$file"
+          done
+      - run: npm test
+      - run: npm audit --audit-level=high

@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+import { test, expect } from "@playwright/test";
 
 test("web game loads and runs a simple script", async ({ page }) => {
   await page.goto("/");
