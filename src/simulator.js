@@ -1,151 +1,71 @@
 import { Directions } from "./constants.js";
-import validator from "./validators.js";
+import { initialState, isRobotState, isCoordinate, placedState } from "./domain/state.js";
 import { parseInput } from "./utils.js";
 
-const initialState = {
-  x: undefined,
-  y: undefined,
-  f: undefined,
-  Placed: false,
-};
+/** @typedef {import("./domain/state.js").RobotState} RobotState */
+/** @typedef {import("./utils.js").Command} Command */
+/** @typedef {import("./utils.js").CommandName} CommandName */
+/** @typedef {import("./utils.js").ParseCode | "INVALID_STATE" | "NOT_PLACED" | "OUT_OF_BOUNDS"} ErrorCode */
+/** @typedef {{state: RobotState, status: "success", message: string, command: CommandName, reportOutput?: string} | {state: RobotState, status: "fail", code: ErrorCode, message: string, command: CommandName | null, reportOutput?: never}} CommandResult */
 
-function place(args, state) {
-  const nextState = {
-    ...state,
-    ...args,
-  };
-
-  return {
-    state: nextState,
-    status: "success",
-    message: `Command success: Robot placed at ${nextState.x},${nextState.y},${nextState.f}`,
-  };
+/** @param {RobotState} state @param {ErrorCode} code @param {string} message @param {CommandName | null} command @returns {CommandResult} */
+function fail(state, code, message, command) {
+  return { state, status: "fail", code, message, command };
+}
+/** @param {RobotState} state @param {CommandName} command @param {string} message @returns {CommandResult} */
+function success(state, command, message) {
+  return { state, status: "success", message, command };
 }
 
-function move(state) {
+/** @param {Command} parsed @param {RobotState} state @returns {CommandResult} */
+function executeCommand(parsed, state) {
+  const { cmd } = parsed;
+  if (cmd === "PLACE") {
+    const next = placedState(parsed.args);
+    return success(next, cmd, `Command success: Robot placed at ${next.x},${next.y},${next.f}`);
+  }
+  if (!state.Placed) return fail(state, "NOT_PLACED", "Command failed: The first valid command must be PLACE", cmd);
   const { x, y, f } = state;
-  let newX = x;
-  let newY = y;
-
-  switch (f) {
-    case "NORTH":
-      newY += 1;
-      break;
-    case "SOUTH":
-      newY -= 1;
-      break;
-    case "EAST":
-      newX += 1;
-      break;
-    case "WEST":
-      newX -= 1;
-      break;
-  }
-
-  if (!validator.y(newY) || !validator.x(newX)) {
-    return {
-      state,
-      status: "fail",
-      message:
-        "Command failed: Robot will fall, return to the previous state, please enter a valid input",
-    };
-  }
-
-  return {
-    state: {
-      ...state,
-      x: newX,
-      y: newY,
-    },
-    status: "success",
-    message: `Command success: Robot moved to ${newX},${newY},${f}`,
-  };
-}
-
-function turn(cmd, state) {
-  const { f: face } = state;
-  const facingIdx = Directions.indexOf(face);
-  const delta = cmd === "RIGHT" ? 1 : -1;
-  const nextIdx = (facingIdx + delta + Directions.length) % Directions.length;
-  const nextFace = Directions[nextIdx];
-
-  return {
-    state: {
-      ...state,
-      f: nextFace,
-    },
-    status: "success",
-    message: `Command success: Robot now faces ${nextFace}`,
-  };
-}
-
-function report(state) {
-  const { x, y, f } = state;
-  const output = `${x},${y},${f}`;
-
-  return {
-    state,
-    status: "success",
-    message: `Command success: ${output}`,
-    reportOutput: output,
-  };
-}
-
-function executeCommand(cmd, args, state) {
-  if (!state.Placed && cmd !== "PLACE") {
-    return {
-      state,
-      status: "fail",
-      message: "Command failed: The first valid command must be PLACE",
-      command: cmd,
-    };
-  }
-
-  const stateWithPlacement = {
-    ...state,
-    Placed: true,
-  };
-
-  let result;
   switch (cmd) {
-    case "PLACE":
-      result = place(args, stateWithPlacement);
-      break;
-    case "MOVE":
-      result = move(stateWithPlacement);
-      break;
+    case "MOVE": {
+      const dx = f === "EAST" ? 1 : f === "WEST" ? -1 : 0;
+      const dy = f === "NORTH" ? 1 : f === "SOUTH" ? -1 : 0;
+      const newX = x + dx, newY = y + dy;
+      if (!isCoordinate(newX) || !isCoordinate(newY)) {
+        return fail(state, "OUT_OF_BOUNDS", "Command failed: Robot will fall, return to the previous state, please enter a valid input", cmd);
+      }
+      const next = placedState({ x: newX, y: newY, f });
+      return success(next, cmd, `Command success: Robot moved to ${newX},${newY},${f}`);
+    }
     case "LEFT":
-    case "RIGHT":
-      result = turn(cmd, stateWithPlacement);
-      break;
-    case "REPORT":
-      result = report(stateWithPlacement);
-      break;
+    case "RIGHT": {
+      const nextFace = Directions[(Directions.indexOf(f) + (cmd === "RIGHT" ? 1 : -1) + Directions.length) % Directions.length];
+      if (!nextFace) throw new Error("Direction invariant violated");
+      return success(placedState({ x, y, f: nextFace }), cmd, `Command success: Robot now faces ${nextFace}`);
+    }
+    case "REPORT": {
+      const output = `${x},${y},${f}`;
+      return { state, command: cmd, status: "success", message: `Command success: ${output}`, reportOutput: output };
+    }
   }
-
-  return {
-    ...result,
-    command: cmd,
-  };
 }
 
+/** @param {unknown} input @param {unknown} [state] @returns {CommandResult} */
 function runCommand(input, state = initialState) {
+  if (!isRobotState(state)) return fail(initialState, "INVALID_STATE", "Command failed: Invalid robot state; reset required", null);
+  /** @type {Command} */
+  let parsed;
   try {
-    const { cmd, args } = parseInput(input);
-    return executeCommand(cmd, args, state);
+    parsed = parseInput(input);
   } catch (error) {
-    const message =
-      error && typeof error === "object" && "message" in error && error.message
-        ? error.message
-        : "Command failed: Unknown parsing error";
-
-    return {
-      state,
-      status: "fail",
-      message,
-      command: null,
-    };
+    if (!(error instanceof RangeError || error instanceof TypeError) || !("code" in error)) throw error;
+    const code = error.code;
+    if (code !== "INVALID_COMMAND" && code !== "INVALID_ARGUMENTS" && code !== "INPUT_TOO_LONG" && code !== "INVALID_INPUT") throw error;
+    return fail(state, code, error.message || "Command failed: Unknown parsing error", null);
   }
+  const result = executeCommand(parsed, state);
+  if (!isRobotState(result.state)) throw new Error("Robot state invariant violated");
+  return result;
 }
 
 export { initialState, runCommand };

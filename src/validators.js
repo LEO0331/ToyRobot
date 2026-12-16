@@ -1,21 +1,9 @@
-import { Commands, Directions, Table } from "./constants.js";
+import { Commands } from "./constants.js";
+import { isCoordinate, isDirection } from "./domain/state.js";
 
-// Set the validator of the input type and table boundary
-const validator = {
-  x: (x) =>
-    typeof x === "number" &&
-    Number.isFinite(x) &&
-    Number.isInteger(x) &&
-    x <= Table.max &&
-    x >= Table.min,
-  y: (y) =>
-    typeof y === "number" &&
-    Number.isFinite(y) &&
-    Number.isInteger(y) &&
-    y <= Table.max &&
-    y >= Table.min,
-  f: (f) => typeof f === "string" && Directions.includes(f),
-  cmd: (cmd) => typeof cmd === "string" && Commands.includes(cmd),
-};
+/** @param {unknown} value @returns {value is typeof Commands[number]} */
+function isCommand(value) {
+  return Commands.some(command => command === value);
+}
 
-export default validator;
+export default Object.freeze({ x: isCoordinate, y: isCoordinate, f: isDirection, cmd: isCommand });
