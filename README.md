@@ -1,8 +1,8 @@
 # Toy Robot
 
 [![Deploy GitHub Pages](https://github.com/LEO0331/ToyRobot/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/LEO0331/ToyRobot/actions/workflows/deploy-pages.yml)
-[![Coverage Statements](<https://img.shields.io/badge/coverage%20(statements)-100%25-brightgreen>)](https://github.com/LEO0331/ToyRobot)
-[![Coverage Branches](<https://img.shields.io/badge/coverage%20(branches)-89.43%25-yellowgreen>)](https://github.com/LEO0331/ToyRobot)
+
+
 
 Toy Robot simulator with two modes:
 
@@ -105,7 +105,7 @@ Output:
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Run tests:
@@ -130,7 +130,7 @@ MOVE
 REPORT
 ```
 
-Exit with `Ctrl + C` (Windows/Linux) or `Cmd + C` (macOS).
+Exit with `Ctrl + C` or end input.
 
 ## Web Game Mode
 
@@ -168,7 +168,7 @@ For a clean live demo:
 
 Deployment is automated by GitHub Actions via `.github/workflows/deploy-pages.yml`.
 
-- Push to `main` triggers tests + static build + deployment.
+- Push to `main` triggers the unified quality gate, allowlisted build and deployment. Pull requests run the same verification without deploying.
 - Expected public URL:
   - [https://leo0331.github.io/ToyRobot/](https://leo0331.github.io/ToyRobot/)
 
@@ -182,8 +182,12 @@ Install Playwright browsers once:
 npx playwright install
 ```
 
-Run smoke test:
+Run browser tests:
 
 ```bash
 npm run test:e2e
 ```
+
+## Engineering verification
+
+Use Node 24.22.3 (see .nvmrc), then run npm ci and npm run verify. The native test runner preserves all original scenarios and exhaustively checks 21,460 valid state-command pairs. Property tests, CLI/browser contracts, TLA+, mutation testing and a visual golden complement example coverage. See [engineering assurance](docs/agent-readiness.md). Browser scripts are limited to 200 commands and 30,000 characters, log history to 200 entries, and custom presets to 30. The preview server listens only on loopback. The site uses system fonts without third-party runtime requests.

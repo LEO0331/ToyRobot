@@ -34,6 +34,6 @@ Spec == Init /\ [][Next]_vars
 TypeOK == robot \in RobotStates
 NoFall == robot.placed => robot.x \in Coordinates /\ robot.y \in Coordinates
 DirectionSafety == robot.placed => robot.d \in Directions
-PlacementSafety == [] (robot.placed => robot'.placed)
+PlacementSafety == [][robot.placed => robot'.placed]_vars
 StateSpaceSize == Cardinality(RobotStates) = 145
 ====
