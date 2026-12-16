@@ -36,11 +36,10 @@
       <section class="panel">
         <h1>Toy Robot</h1>
         <p class="subhead">
-          Guide your toy robot with simple controls and see every move update live on the board.
+          Guide your toy robot with simple controls and see every move update
+          live on the board.
         </p>
-        <button id="help-toggle" class="help-toggle" type="button">
-          Help
-        </button>
+        <button id="help-toggle" class="help-toggle" type="button">Help</button>
         <div id="help-panel" class="controls hidden-controls">
           <h2>How To Control</h2>
           <ul class="help-list">
@@ -48,12 +47,12 @@
               Start with <strong>PLACE X,Y,F</strong> before any move commands.
             </li>
             <li>
-              In <strong>Text mode</strong>, type single commands or run multiline
-              script commands with Step/Run All.
+              In <strong>Text mode</strong>, type single commands or run
+              multiline script commands with Step/Run All.
             </li>
             <li>
-              In <strong>Button mode</strong>, select X, Y, and Facing then press
-              PLACE, then use LEFT/MOVE/RIGHT/REPORT buttons.
+              In <strong>Button mode</strong>, select X, Y, and Facing then
+              press PLACE, then use LEFT/MOVE/RIGHT/REPORT buttons.
             </li>
             <li>
               Valid commands are uppercase only: PLACE, MOVE, LEFT, RIGHT,
@@ -72,12 +71,20 @@
         <div class="controls">
           <h2>Demo Presets</h2>
           <div class="row">
-            <button class="preset" data-preset="A" type="button">Example A</button>
-            <button class="preset" data-preset="B" type="button">Example B</button>
-            <button class="preset" data-preset="C" type="button">Example C</button>
+            <button class="preset" data-preset="A" type="button">
+              Example A
+            </button>
+            <button class="preset" data-preset="B" type="button">
+              Example B
+            </button>
+            <button class="preset" data-preset="C" type="button">
+              Example C
+            </button>
             <button id="run-preset" type="button">Run Preset</button>
           </div>
-          <p id="selected-preset" class="preset-meta">Selected preset: Example A</p>
+          <p id="selected-preset" class="preset-meta">
+            Selected preset: Example A
+          </p>
 
           <div class="custom-preset">
             <h2>Create Preset</h2>
@@ -131,7 +138,9 @@
             <div class="row">
               <button id="step-script" type="button">Step</button>
               <button id="run-script" type="button">Run All</button>
-              <button id="reset-script" type="button">Reset Script Cursor</button>
+              <button id="reset-script" type="button">
+                Reset Script Cursor
+              </button>
               <button id="reset-state" type="button">Reset Robot</button>
             </div>
             <ol id="script-preview" class="script-preview"></ol>

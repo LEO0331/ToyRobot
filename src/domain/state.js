@@ -9,17 +9,26 @@ import { Directions, Table } from "../constants.js";
 
 /** @param {unknown} value @returns {value is Coordinate} */
 export function isCoordinate(value) {
-  return typeof value === "number" && Number.isInteger(value) &&
-    value >= Table.min && value <= Table.max;
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= Table.min &&
+    value <= Table.max
+  );
 }
 
 /** @param {unknown} value @returns {value is Direction} */
 export function isDirection(value) {
-  return Directions.some(direction => direction === value);
+  return Directions.some((direction) => direction === value);
 }
 
 /** @type {Unplaced} */
-export const initialState = Object.freeze({ Placed: false, x: undefined, y: undefined, f: undefined });
+export const initialState = Object.freeze({
+  Placed: false,
+  x: undefined,
+  y: undefined,
+  f: undefined,
+});
 
 /** @param {unknown} value @returns {value is RobotState} */
 export function isRobotState(value) {
@@ -27,13 +36,25 @@ export function isRobotState(value) {
   if (!("x" in value) || !("y" in value) || !("f" in value)) return false;
   return value.Placed === false
     ? value.x === undefined && value.y === undefined && value.f === undefined
-    : value.Placed === true && isCoordinate(value.x) && isCoordinate(value.y) && isDirection(value.f);
+    : value.Placed === true &&
+        isCoordinate(value.x) &&
+        isCoordinate(value.y) &&
+        isDirection(value.f);
 }
 
 /** @param {Position} position @returns {Placed} */
 export function placedState(position) {
-  if (!isCoordinate(position.x) || !isCoordinate(position.y) || !isDirection(position.f)) {
+  if (
+    !isCoordinate(position.x) ||
+    !isCoordinate(position.y) ||
+    !isDirection(position.f)
+  ) {
     throw new Error("Robot invariant violated");
   }
-  return Object.freeze({ Placed: true, x: position.x, y: position.y, f: position.f });
+  return Object.freeze({
+    Placed: true,
+    x: position.x,
+    y: position.y,
+    f: position.f,
+  });
 }

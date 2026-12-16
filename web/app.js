@@ -1,7 +1,17 @@
 import { initialState, runCommand } from "../src/simulator.js";
-import { setStatusBanner, renderScriptPreview, renderState, renderBoard, appendLog } from "./renderer.js";
+import {
+  setStatusBanner,
+  renderScriptPreview,
+  renderState,
+  renderBoard,
+  appendLog,
+} from "./renderer.js";
 import { readScript, executeScript, createMetrics } from "./script-runner.js";
-import { defaultPresets, validateCustomPreset, MAX_CUSTOM_PRESETS } from "./presets.js";
+import {
+  defaultPresets,
+  validateCustomPreset,
+  MAX_CUSTOM_PRESETS,
+} from "./presets.js";
 
 const commandInput = document.getElementById("command-input");
 const runCommandButton = document.getElementById("run-command");
@@ -81,7 +91,10 @@ function getSelectedPresetLabel() {
 
 function runSelectedPresetFromScript() {
   const { commands, error } = readScript(scriptInput.value);
-  if (error) { setStatusBanner("fail", error); return; }
+  if (error) {
+    setStatusBanner("fail", error);
+    return;
+  }
 
   if (commands.length === 0) {
     setStatusBanner("fail", "Command failed: Selected preset has no commands");
@@ -89,7 +102,12 @@ function runSelectedPresetFromScript() {
   }
 
   const result = executeScript(commands, executeCommand);
-  setStatusBanner(result.status, result.failed ? `Command failed: ${result.failed} of ${result.total} preset commands failed` : `Command success: Ran preset ${getSelectedPresetLabel() || "Script"}`);
+  setStatusBanner(
+    result.status,
+    result.failed
+      ? `Command failed: ${result.failed} of ${result.total} preset commands failed`
+      : `Command success: Ran preset ${getSelectedPresetLabel() || "Script"}`,
+  );
 }
 
 function attachPresetButtonHandler(button) {
@@ -163,7 +181,11 @@ runScriptButton.addEventListener("click", () => {
   reloadScriptCommands();
   if (scriptError) return;
   const summary = executeScript(scriptCommands, executeCommand);
-  if (summary.failed) setStatusBanner("fail", `Command failed: ${summary.failed} of ${summary.total} script commands failed`);
+  if (summary.failed)
+    setStatusBanner(
+      "fail",
+      `Command failed: ${summary.failed} of ${summary.total} script commands failed`,
+    );
   scriptCursor = scriptCommands.length;
   renderScriptPreview(scriptCommands, scriptCursor);
 });
@@ -224,7 +246,10 @@ saveCustomPresetButton.addEventListener("click", () => {
     return;
   }
 
-  if (customPresetCount >= MAX_CUSTOM_PRESETS) { setStatusBanner("fail", "Command failed: Custom preset limit reached"); return; }
+  if (customPresetCount >= MAX_CUSTOM_PRESETS) {
+    setStatusBanner("fail", "Command failed: Custom preset limit reached");
+    return;
+  }
   customPresetCount += 1;
   const presetKey = `CUSTOM_${customPresetCount}`;
   presetStore[presetKey] = {

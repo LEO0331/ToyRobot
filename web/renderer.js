@@ -72,4 +72,3 @@ export function appendLog({ commandText, status, message, reportOutput }) {
   log.prepend(item);
   while (log.children.length > 200) log.lastElementChild.remove();
 }
-

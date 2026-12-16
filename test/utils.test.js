@@ -1,18 +1,19 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
 import { parseInput, parseParams } from "../src/utils.js";
-
 describe("utils testCases", () => {
   describe("input function", () => {
     test("given an empty object or non-string argument provided throws TypeError", () => {
       const invalidInputs = [undefined, null, NaN, 1, {}, []];
       invalidInputs.forEach((input) => {
-        try {
-          parseInput(input);
-        } catch (error) {
-          expect(error).toEqual(TypeError());
-        }
+        assert.throws(
+          () => {
+            parseInput(input);
+          },
+          { name: "TypeError" },
+        );
       });
     });
-
     test("given a PLACE command containing invalid/empty argument(s) provided throws RangeError", () => {
       const invalidInputs = [
         "",
@@ -40,12 +41,11 @@ describe("utils testCases", () => {
         "PLACE 1,9,NORTH",
       ];
       invalidInputs.forEach((input) => {
-        expect(() => {
+        assert.throws(() => {
           parseInput(input);
-        }).toThrow();
+        });
       });
     });
-
     test("given a non PLACE command with arguments within Commands list throws RangeError", () => {
       const invalidInputs = [
         "LEFT 123",
@@ -54,32 +54,30 @@ describe("utils testCases", () => {
         "REPORT a,b,c",
       ];
       invalidInputs.forEach((input) => {
-        try {
-          parseInput(input);
-        } catch (error) {
-          expect(error).toEqual(
-            RangeError(
+        assert.throws(
+          () => {
+            parseInput(input);
+          },
+          {
+            name: "RangeError",
+            message:
               "Command failed: MOVE, LEFT, RIGHT, REPORT commands do not allow params",
-            ),
-          );
-        }
+          },
+        );
       });
     });
-
     test("given a non PLACE command within Commands list returns valid input values", () => {
       const validInputs = [
-        { input: " LEFT", expected: { cmd: "LEFT" } },
-        { input: "RIGHT ", expected: { cmd: "RIGHT" } },
-        { input: "MOVE", expected: { cmd: "MOVE" } },
-        { input: " REPORT ", expected: { cmd: "REPORT" } },
+        { input: " LEFT", expected: { cmd: "LEFT", args: undefined } },
+        { input: "RIGHT ", expected: { cmd: "RIGHT", args: undefined } },
+        { input: "MOVE", expected: { cmd: "MOVE", args: undefined } },
+        { input: " REPORT ", expected: { cmd: "REPORT", args: undefined } },
       ];
       validInputs.forEach((c) => {
         const actual = parseInput(c.input);
-        // expect(actual.cmd).toEqual(c.expected.cmd);
-        expect(actual).toEqual(c.expected);
+        assert.deepEqual(actual, c.expected);
       });
     });
-
     test("given a PLACE command with correct args returns valid input values", () => {
       const validInputs = [
         {
@@ -97,56 +95,56 @@ describe("utils testCases", () => {
       ];
       validInputs.forEach((c) => {
         const actual = parseInput(c.input);
-        expect(actual).toEqual(c.expected);
+        assert.deepEqual(actual, c.expected);
       });
     });
-
     test("given a non PLACE command of the parseParams function returns undefined", () => {
       const expected = undefined;
       const invalidInputs = ["LEFT", "OTHER"];
       invalidInputs.forEach((cmd) => {
         const actual = parseParams(cmd, "");
-        expect(actual).toEqual(expected);
+        assert.deepEqual(actual, expected);
       });
     });
-
     test("given a PLACE command with falsy params throws RangeError", () => {
       const invalidInputs = [null, undefined, false];
       invalidInputs.forEach((param) => {
-        try {
-          parseParams("PLACE", param);
-        } catch (error) {
-          expect(error).toEqual(
-            RangeError(
+        assert.throws(
+          () => {
+            parseParams("PLACE", param);
+          },
+          {
+            name: "RangeError",
+            message:
               "Command failed: Please enter valid position X,Y and facing direction F",
-            ),
-          );
-        }
+          },
+        );
       });
     });
-
     test("given a PLACE command with invalid params throws RangeError", () => {
       const invalidInputs = ["1", "NORTH", " ", ", ", " ,", " NORTH"];
       invalidInputs.forEach((param) => {
-        try {
-          parseParams("PLACE", param);
-        } catch (error) {
-          expect(error).toEqual(
-            RangeError(
+        assert.throws(
+          () => {
+            parseParams("PLACE", param);
+          },
+          {
+            name: "RangeError",
+            message:
               "Command failed: Please enter allowed values (non empty numbers between 0-5) of position X,Y and facing direction F (NORTH, EAST, SOUTH, WEST)",
-            ),
-          );
-        }
+          },
+        );
       });
     });
-
     test("given an overly long command throws RangeError", () => {
       const longCommand = `PLACE ${"1".repeat(101)},0,NORTH`;
-      expect(() => parseInput(longCommand)).toThrow(
-        "Input too long, please keep command length under 100 characters",
+      assert.throws(
+        () => parseInput(longCommand),
+        new RegExp(
+          "Input too long, please keep command length under 100 characters",
+        ),
       );
     });
-
     test("given a PLACE command with correct args of the parseParams function returns valid input values", () => {
       const validInputs = [
         { params: "0,0,NORTH", expected: { x: 0, y: 0, f: "NORTH" } },
@@ -154,7 +152,7 @@ describe("utils testCases", () => {
       ];
       validInputs.forEach((param) => {
         const actual = parseParams("PLACE", param.params);
-        expect(actual).toEqual(param.expected);
+        assert.deepEqual(actual, param.expected);
       });
     });
   });

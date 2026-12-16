@@ -8,15 +8,8 @@
     "eslint.config.js",
     "stryker.config.js"
   ],
-  "project": [
-    "src/**/*.js",
-    "web/**/*.js",
-    "scripts/**/*.js",
-    "test/**/*.js"
-  ],
-  "ignore": [
-    "test/type-contract.check.js"
-  ],
+  "project": ["src/**/*.js", "web/**/*.js", "scripts/**/*.js", "test/**/*.js"],
+  "ignore": ["test/type-contract.check.js"],
   "ignoreDependencies": [
     "@stryker-mutator/core",
     "dependency-cruiser",
