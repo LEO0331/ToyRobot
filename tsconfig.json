@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [],
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/constants.js",
+    "src/domain/**/*.js",
+    "src/validators.js",
+    "src/utils.js",
+    "src/simulator.js",
+    "src/actions.js",
+    "src/web-controller.js",
+    "test/type-contract.check.js"
+  ]
+}

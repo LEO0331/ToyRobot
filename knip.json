@@ -1,0 +1,5 @@
+{
+  "entry": ["web/app.js", "scripts/*.js", "test/**/*.js"],
+  "project": ["src/**/*.js", "web/**/*.js", "scripts/**/*.js", "test/**/*.js"],
+  "ignoreDependencies": ["@stryker-mutator/command-runner"]
+}

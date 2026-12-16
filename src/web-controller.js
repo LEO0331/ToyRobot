@@ -1,33 +1,42 @@
 import { Table } from "./constants.js";
 import { runCommand } from "./simulator.js";
 
-const FaceGlyph = {
+/** @typedef {import("./domain/state.js").RobotState} RobotState */
+const FaceGlyph = Object.freeze({
   NORTH: "^",
   EAST: ">",
   SOUTH: "v",
   WEST: "<",
-};
+});
+const MAX_SCRIPT_LENGTH = 30000;
+const MAX_SCRIPT_COMMANDS = 200;
 
+/** @param {unknown} scriptText @returns {string[]} */
 function parseScript(scriptText) {
-  if (typeof scriptText !== "string") {
-    return [];
-  }
-
-  return scriptText
+  if (typeof scriptText !== "string") return [];
+  if (scriptText.length > MAX_SCRIPT_LENGTH)
+    throw new RangeError("Script exceeds 30000 characters");
+  const commands = scriptText
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+    .filter(Boolean);
+  if (commands.length > MAX_SCRIPT_COMMANDS)
+    throw new RangeError("Script exceeds 200 commands");
+  return commands;
 }
 
+/** @param {unknown} facing */
 function getRobotGlyph(facing) {
-  return FaceGlyph[facing] || "?";
+  return typeof facing === "string" && Object.hasOwn(FaceGlyph, facing)
+    ? FaceGlyph[/** @type {keyof typeof FaceGlyph} */ (facing)]
+    : "?";
 }
 
+/** @param {RobotState} state @param {number} [min] @param {number} [max] */
 function getBoardCells(state, min = Table.min, max = Table.max) {
   const cells = [];
-
-  for (let y = max; y >= min; y -= 1) {
-    for (let x = min; x <= max; x += 1) {
+  for (let y = max; y >= min; y--) {
+    for (let x = min; x <= max; x++) {
       const hasRobot = state.Placed && state.x === x && state.y === y;
       cells.push({
         x,
@@ -38,12 +47,13 @@ function getBoardCells(state, min = Table.min, max = Table.max) {
       });
     }
   }
-
   return cells;
 }
 
-function runCommandWithLog(input, state) {
-  return runCommand(input, state);
-}
-
-export { getBoardCells, getRobotGlyph, parseScript, runCommandWithLog };
+// Retained public adapter alias; no separate rule implementation.
+export {
+  getBoardCells,
+  getRobotGlyph,
+  parseScript,
+  runCommand as runCommandWithLog,
+};
