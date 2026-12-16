@@ -17,6 +17,16 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Install pinned Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Use Playwright's full Chromium executable
+        run: |
+          chrome="$(node --input-type=module -e 'import { chromium } from "@playwright/test"; console.log(chromium.executablePath())')"
+          test -x "$chrome"
+          "$chrome" --version
+          echo "CHROME_PATH=$chrome" >> "$GITHUB_ENV"
+      - name: Verify real first paint in both motion modes
+        run: npm run test:e2e -- --grep "content paints"
       - name: Run Lighthouse CI against loopback preview
         uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18
         with:
@@ -25,3 +35,12 @@ jobs:
           temporaryPublicStorage: false
       - name: Reject invalid measurements
         run: node scripts/check-lighthouse.js
+      - name: Retain Lighthouse diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lighthouse-diagnostics
+          path: .lighthouseci
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

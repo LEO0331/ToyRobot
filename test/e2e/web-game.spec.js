@@ -91,3 +91,28 @@ test("board visual golden for Example C", async ({ page }) => {
     maxDiffPixelRatio: 0.005,
   });
 });
+
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  test(`content paints without relying on panel animations (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { name: "Toy Robot" })).toBeVisible();
+    const panels = page.locator(".panel");
+    for (const panel of await panels.all()) {
+      await expect(panel).toHaveCSS("opacity", "1");
+    }
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          performance
+            .getEntriesByName("first-contentful-paint")
+            .some((entry) => entry.startTime > 0),
+        ),
+      )
+      .toBe(true);
+    await page.getByRole("button", { name: "Run Preset" }).click();
+    await expect(page.locator("#state-line")).toHaveText("0,1,NORTH");
+  });
+}
