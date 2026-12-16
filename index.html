@@ -8,25 +8,6 @@
       content="Interactive Toy Robot simulator with command presets, script mode, and live board updates."
     />
     <meta name="theme-color" content="#08122e" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Bungee:wght@400&family=DM+Sans:wght@400;500;700&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bungee:wght@400&family=DM+Sans:wght@400;500;700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Bungee:wght@400&family=DM+Sans:wght@400;500;700&display=swap"
-      />
-    </noscript>
     <title>Toy Robot Game</title>
     <link rel="preload" href="./web/styles.css" as="style" />
     <link rel="stylesheet" href="./web/styles.css" />
@@ -95,7 +76,7 @@
               aria-label="Custom preset name"
             />
             <textarea
-              id="custom-preset-commands"
+              id="custom-preset-commands" maxlength="30000"
               rows="4"
               placeholder="PLACE 0,0,NORTH&#10;MOVE&#10;RIGHT&#10;REPORT"
               aria-label="Custom preset commands"
@@ -130,7 +111,7 @@
           <div class="controls">
             <h2>Script Mode</h2>
             <textarea
-              id="script-input"
+              id="script-input" maxlength="30000"
               rows="8"
               placeholder="PLACE 0,0,NORTH&#10;MOVE&#10;RIGHT&#10;REPORT"
               aria-label="Script input"

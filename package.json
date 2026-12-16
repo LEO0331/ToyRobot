@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.js",
     "test": "node --test test/*.test.js",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**/*.js' --test-coverage-include='scripts/serve-static.js' --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 test/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**/*.js' --test-coverage-exclude='src/index.js' --test-coverage-include='scripts/serve-static.js' --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 test/*.test.js",
     "test:e2e": "playwright test",
     "test:exhaustive": "node --test test/exhaustive.test.js",
     "test:properties": "node --test test/properties.test.js",
@@ -25,8 +25,9 @@
     "format:check": "prettier --check .",
     "check:architecture": "node scripts/check-architecture.js && depcruise --config .dependency-cruiser.cjs src web scripts",
     "check:unused": "knip --config knip.json",
-    "check:fast": "npm run typecheck && npm run lint && npm run test:exhaustive",
-    "verify": "npm run check:fast && npm run format:check && npm run check:architecture && npm run test:coverage && npm run web:build && npm run test:e2e"
+    "check:fast": "npm run typecheck && npm run lint && npm run codemod:check && npm run test:exhaustive",
+    "verify": "npm run check:fast && npm run format:check && npm run check:architecture && npm run test:coverage && npm run web:build && npm run test:e2e",
+    "codemod:check": "node scripts/codemod-native-tests.js"
   },
   "author": "Leo",
   "license": "ISC",

@@ -1,0 +1,85 @@
+[
+  {
+    "name": "Example A",
+    "commands": [
+      "PLACE 0,0,NORTH",
+      "MOVE",
+      "REPORT"
+    ],
+    "reports": [
+      "0,1,NORTH"
+    ],
+    "failures": []
+  },
+  {
+    "name": "Example B",
+    "commands": [
+      "PLACE 0,0,NORTH",
+      "LEFT",
+      "REPORT"
+    ],
+    "reports": [
+      "0,0,WEST"
+    ],
+    "failures": []
+  },
+  {
+    "name": "Example C",
+    "commands": [
+      "PLACE 1,2,EAST",
+      "MOVE",
+      "MOVE",
+      "LEFT",
+      "MOVE",
+      "REPORT"
+    ],
+    "reports": [
+      "3,3,NORTH"
+    ],
+    "failures": []
+  },
+  {
+    "name": "Boundary and recovery",
+    "commands": [
+      "MOVE",
+      "PLACE 0,5,NORTH",
+      "MOVE",
+      "REPORT",
+      "LEFT",
+      "MOVE",
+      "PLACE 5,5,SOUTH",
+      "MOVE",
+      "REPORT"
+    ],
+    "reports": [
+      "0,5,NORTH",
+      "5,4,SOUTH"
+    ],
+    "failures": [
+      "NOT_PLACED",
+      "OUT_OF_BOUNDS",
+      "OUT_OF_BOUNDS"
+    ]
+  },
+  {
+    "name": "Malformed input recovery",
+    "commands": [
+      "PLACE ,,NORTH",
+      "PLACE 0,0,EAST",
+      "MOVE 2",
+      "REPORT",
+      "report",
+      "RIGHT",
+      "REPORT"
+    ],
+    "reports": [
+      "0,0,EAST",
+      "0,0,SOUTH"
+    ],
+    "failures": [
+      "INVALID_ARGUMENTS",
+      "INVALID_ARGUMENTS",
+      "INVALID_COMMAND"
+    ]
+  }
+]
