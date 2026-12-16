@@ -30,6 +30,12 @@ jobs:
       - run: npm run format:check
       - run: npm run web:build
       - run: node scripts/check-release.js
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name == 'pull_request'
+        with:
+          name: static-preview
+          path: dist
+          retention-days: 7
   behavior:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

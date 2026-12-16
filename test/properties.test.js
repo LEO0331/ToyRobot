@@ -173,10 +173,7 @@ test("parser preserves leading zeroes, whitespace and exact command length bound
     runCommand(exact.replace("PLACE ", "PLACE  ")).code,
     "INPUT_TOO_LONG",
   );
-  for (const command of [
-    "junk\nMOVE",
-    "PLACE 0,0,NORTH\nMOVE",
-  ]) {
+  for (const command of ["junk\nMOVE", "PLACE 0,0,NORTH\nMOVE"]) {
     assert.equal(runCommand(command).code, "INVALID_COMMAND");
   }
   assert.equal(runCommand("REPORT\nJUNK").code, "INVALID_ARGUMENTS");

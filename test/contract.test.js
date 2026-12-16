@@ -70,7 +70,8 @@ test("script execution is bounded, counts failures, and emits sanitized metrics"
     "REPORT",
   ]);
   let state = initialState;
-  const metrics = createMetrics();
+  const events = [];
+  const metrics = createMetrics((event) => events.push(event));
   const summary = executeScript(
     ["MOVE", "PLACE 0,0,NORTH", "REPORT"],
     (command) => {
@@ -87,6 +88,15 @@ test("script execution is bounded, counts failures, and emits sanitized metrics"
     fail: 1,
     reports: 1,
   });
+  assert.equal(events.length, 3);
+  assert.deepEqual(events[0], {
+    schemaVersion: 1,
+    command: "MOVE",
+    status: "fail",
+    code: "NOT_PLACED",
+    counters: { total: 1, success: 0, fail: 1, reports: 0 },
+  });
+  assert.deepEqual(events.at(-1).counters, metrics.snapshot());
   assert.equal(validateCustomPreset("Good", "PLACE 0,0,NORTH\nREPORT"), null);
   assert.match(validateCustomPreset("Bad", "MOVE"), /First preset/);
   assert.match(

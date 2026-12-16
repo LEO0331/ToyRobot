@@ -33,6 +33,9 @@
         "required_status_checks": [
           {
             "context": "required-quality"
+          },
+          {
+            "context": "mutation"
           }
         ]
       }

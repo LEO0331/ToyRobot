@@ -27,13 +27,20 @@ export function replay(commands, state = initialState) {
     return { command, ...result };
   });
 }
-export function createMetrics() {
+export function createMetrics(onEvent = () => {}) {
   const counts = { total: 0, success: 0, fail: 0, reports: 0 };
   return {
     observe(result) {
       counts.total++;
       counts[result.status]++;
       if (result.reportOutput) counts.reports++;
+      onEvent({
+        schemaVersion: 1,
+        command: result.command,
+        status: result.status,
+        code: result.code ?? null,
+        counters: { ...counts },
+      });
     },
     snapshot() {
       return { ...counts };

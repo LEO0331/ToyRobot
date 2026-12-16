@@ -45,7 +45,9 @@ let scriptCursor = 0;
 let customPresetCount = 0;
 
 const presetStore = { ...defaultPresets };
-const metrics = createMetrics();
+const metrics = createMetrics((detail) => {
+  document.dispatchEvent(new CustomEvent("toyrobot:command", { detail }));
+});
 let scriptError = null;
 
 function executeCommand(commandText) {
