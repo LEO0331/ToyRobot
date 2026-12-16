@@ -2,8 +2,6 @@
 
 [![Deploy GitHub Pages](https://github.com/LEO0331/ToyRobot/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/LEO0331/ToyRobot/actions/workflows/deploy-pages.yml)
 
-
-
 Toy Robot simulator with two modes:
 
 - CLI simulator (`npm start`)

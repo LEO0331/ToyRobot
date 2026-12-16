@@ -1,4 +1,4 @@
-name: Review initial visual and formatting baseline
+name: Review patched dependency lock
 on:
   pull_request:
     branches: [main]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  format:
+  lock:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -17,47 +17,17 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .nvmrc
+      - run: npm install --package-lock-only --ignore-scripts
       - run: npm ci --ignore-scripts
       - run: npm run format
-      - name: Emit formatted source for review
+      - name: Emit npm lock and formatted sources for review
         run: |
           git diff --name-only | while read -r file; do
             test -f "$file" || continue
             node --input-type=module -e 'import fs from "node:fs";const f=process.argv[1];const b=fs.readFileSync(f).toString("base64");for(let i=0;i<b.length;i+=8000)console.log("REVIEW_DATA "+f+" "+b.slice(i,i+8000));' "$file"
           done
-  visual:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: .nvmrc
-      - run: npm ci --ignore-scripts
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run test:e2e -- --grep "board visual golden" --update-snapshots
-      - name: Emit generated baseline for review
-        run: |
-          find test/e2e -name 'board-example-c*.png' -print | while read -r file; do
-            node --input-type=module -e 'import fs from "node:fs";const f=process.argv[1];const b=fs.readFileSync(f).toString("base64");for(let i=0;i<b.length;i+=8000)console.log("REVIEW_DATA "+f+" "+b.slice(i,i+8000));' "$file"
-          done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: reviewed-board-baseline
-          path: test/e2e/**/*png
-  audit:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: .nvmrc
-      - name: Review current advisory metadata
-        run: |
-          npm audit --package-lock-only --ignore-scripts --json > "$RUNNER_TEMP/audit.json" || true
-          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/audit.json"));if(r.error)throw Error("audit unavailable");console.log(JSON.stringify(r.vulnerabilities));'
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:architecture
+      - run: npm run test:coverage
+      - run: npm audit --audit-level=moderate

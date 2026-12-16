@@ -1,41 +1,20 @@
 [
   {
     "name": "Example A",
-    "commands": [
-      "PLACE 0,0,NORTH",
-      "MOVE",
-      "REPORT"
-    ],
-    "reports": [
-      "0,1,NORTH"
-    ],
+    "commands": ["PLACE 0,0,NORTH", "MOVE", "REPORT"],
+    "reports": ["0,1,NORTH"],
     "failures": []
   },
   {
     "name": "Example B",
-    "commands": [
-      "PLACE 0,0,NORTH",
-      "LEFT",
-      "REPORT"
-    ],
-    "reports": [
-      "0,0,WEST"
-    ],
+    "commands": ["PLACE 0,0,NORTH", "LEFT", "REPORT"],
+    "reports": ["0,0,WEST"],
     "failures": []
   },
   {
     "name": "Example C",
-    "commands": [
-      "PLACE 1,2,EAST",
-      "MOVE",
-      "MOVE",
-      "LEFT",
-      "MOVE",
-      "REPORT"
-    ],
-    "reports": [
-      "3,3,NORTH"
-    ],
+    "commands": ["PLACE 1,2,EAST", "MOVE", "MOVE", "LEFT", "MOVE", "REPORT"],
+    "reports": ["3,3,NORTH"],
     "failures": []
   },
   {
@@ -51,15 +30,8 @@
       "MOVE",
       "REPORT"
     ],
-    "reports": [
-      "0,5,NORTH",
-      "5,4,SOUTH"
-    ],
-    "failures": [
-      "NOT_PLACED",
-      "OUT_OF_BOUNDS",
-      "OUT_OF_BOUNDS"
-    ]
+    "reports": ["0,5,NORTH", "5,4,SOUTH"],
+    "failures": ["NOT_PLACED", "OUT_OF_BOUNDS", "OUT_OF_BOUNDS"]
   },
   {
     "name": "Malformed input recovery",
@@ -72,14 +44,7 @@
       "RIGHT",
       "REPORT"
     ],
-    "reports": [
-      "0,0,EAST",
-      "0,0,SOUTH"
-    ],
-    "failures": [
-      "INVALID_ARGUMENTS",
-      "INVALID_ARGUMENTS",
-      "INVALID_COMMAND"
-    ]
+    "reports": ["0,0,EAST", "0,0,SOUTH"],
+    "failures": ["INVALID_ARGUMENTS", "INVALID_ARGUMENTS", "INVALID_COMMAND"]
   }
 ]
