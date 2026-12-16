@@ -8,8 +8,8 @@ const FaceGlyph = Object.freeze({
   SOUTH: "v",
   WEST: "<",
 });
-export const MAX_SCRIPT_LENGTH = 30000;
-export const MAX_SCRIPT_COMMANDS = 200;
+const MAX_SCRIPT_LENGTH = 30000;
+const MAX_SCRIPT_COMMANDS = 200;
 
 /** @param {unknown} scriptText @returns {string[]} */
 function parseScript(scriptText) {

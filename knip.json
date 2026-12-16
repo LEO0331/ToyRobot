@@ -1,19 +1,5 @@
 {
-  "entry": [
-    "src/index.js",
-    "web/app.js",
-    "scripts/*.js",
-    "test/**/*.js",
-    "playwright.config.js",
-    "eslint.config.js",
-    "stryker.config.js"
-  ],
+  "entry": ["web/app.js", "scripts/*.js", "test/**/*.js"],
   "project": ["src/**/*.js", "web/**/*.js", "scripts/**/*.js", "test/**/*.js"],
-  "ignore": ["test/type-contract.check.js"],
-  "ignoreDependencies": [
-    "@stryker-mutator/core",
-    "dependency-cruiser",
-    "prettier",
-    "typescript"
-  ]
+  "ignoreDependencies": ["@stryker-mutator/command-runner"]
 }

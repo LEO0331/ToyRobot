@@ -150,19 +150,36 @@ test("malformed state shapes and direct construction fail independently", () => 
   ]) {
     assert.throws(() => placedState(position), /Robot invariant violated/);
   }
-  assert.equal(runCommand("REPORT", {}).message, "Command failed: Invalid robot state; reset required");
+  assert.equal(
+    runCommand("REPORT", {}).message,
+    "Command failed: Invalid robot state; reset required",
+  );
 });
 test("parser preserves leading zeroes, whitespace and exact command length boundaries", () => {
-  for (const command of ["PLACE 00,05,NORTH", "PLACE   0,5,NORTH", "PLACE\t0,5,NORTH"]) {
-    assert.deepEqual(parseInput(command), { cmd: "PLACE", args: { x: 0, y: 5, f: "NORTH" } });
+  for (const command of [
+    "PLACE 00,05,NORTH",
+    "PLACE   0,5,NORTH",
+    "PLACE\t0,5,NORTH",
+  ]) {
+    assert.deepEqual(parseInput(command), {
+      cmd: "PLACE",
+      args: { x: 0, y: 5, f: "NORTH" },
+    });
   }
   const exact = "PLACE " + "0".repeat(86) + ",0,NORTH";
   assert.equal(exact.length, 100);
   assert.equal(runCommand(exact).status, "success");
-  assert.equal(runCommand(exact.replace("PLACE ", "PLACE  ")).code, "INPUT_TOO_LONG");
-  for (const command of ["junk\nMOVE", "REPORT\nJUNK", "PLACE 0,0,NORTH\nMOVE"]) {
+  assert.equal(
+    runCommand(exact.replace("PLACE ", "PLACE  ")).code,
+    "INPUT_TOO_LONG",
+  );
+  for (const command of [
+    "junk\nMOVE",
+    "PLACE 0,0,NORTH\nMOVE",
+  ]) {
     assert.equal(runCommand(command).code, "INVALID_COMMAND");
   }
+  assert.equal(runCommand("REPORT\nJUNK").code, "INVALID_ARGUMENTS");
   assert.throws(() => parseParams("PLACE", 1), /Please enter valid position/);
 });
 test("CLI-compatible messages describe successful actions exactly", () => {
@@ -172,5 +189,8 @@ test("CLI-compatible messages describe successful actions exactly", () => {
   state = moved.state;
   const turned = runCommand("LEFT", state);
   assert.equal(turned.message, "Command success: Robot now faces NORTH");
-  assert.equal(runCommand("REPORT", turned.state).message, "Command success: 2,2,NORTH");
+  assert.equal(
+    runCommand("REPORT", turned.state).message,
+    "Command success: 2,2,NORTH",
+  );
 });

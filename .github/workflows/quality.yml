@@ -26,9 +26,7 @@ jobs:
       - run: npm run lint
       - run: npm run codemod:check
       - run: npm run check:architecture
-      - name: Unused-code inventory
-        run: npm run check:unused
-        continue-on-error: true
+      - run: npm run check:unused
       - run: npm run format:check
       - run: npm run web:build
       - run: node scripts/check-release.js
