@@ -2,10 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fc from "fast-check";
 import { initialState, runCommand } from "../src/simulator.js";
+import { parseInput, parseParams } from "../src/utils.js";
 import {
   isRobotState,
   isCoordinate,
   isDirection,
+  placedState,
 } from "../src/domain/state.js";
 import {
   states,
@@ -124,4 +126,51 @@ test("specific parser and state edge cases have stable error codes", () => {
   ]) {
     assert.equal(runCommand("REPORT", state).code, "INVALID_STATE");
   }
+});
+
+test("malformed state shapes and direct construction fail independently", () => {
+  for (const value of [
+    null,
+    undefined,
+    0,
+    "robot",
+    {},
+    { Placed: false, x: undefined, y: undefined },
+    { Placed: false, x: undefined, f: undefined },
+    { Placed: false, y: undefined, f: undefined },
+    { Placed: false, x: undefined, y: 1, f: undefined },
+    { Placed: false, x: undefined, y: undefined, f: "NORTH" },
+  ]) {
+    assert.equal(isRobotState(value), false);
+  }
+  for (const position of [
+    { x: 6, y: 0, f: "NORTH" },
+    { x: 0, y: -1, f: "NORTH" },
+    { x: 0, y: 0, f: "UP" },
+  ]) {
+    assert.throws(() => placedState(position), /Robot invariant violated/);
+  }
+  assert.equal(runCommand("REPORT", {}).message, "Command failed: Invalid robot state; reset required");
+});
+test("parser preserves leading zeroes, whitespace and exact command length boundaries", () => {
+  for (const command of ["PLACE 00,05,NORTH", "PLACE   0,5,NORTH", "PLACE\t0,5,NORTH"]) {
+    assert.deepEqual(parseInput(command), { cmd: "PLACE", args: { x: 0, y: 5, f: "NORTH" } });
+  }
+  const exact = "PLACE " + "0".repeat(86) + ",0,NORTH";
+  assert.equal(exact.length, 100);
+  assert.equal(runCommand(exact).status, "success");
+  assert.equal(runCommand(exact.replace("PLACE ", "PLACE  ")).code, "INPUT_TOO_LONG");
+  for (const command of ["junk\nMOVE", "REPORT\nJUNK", "PLACE 0,0,NORTH\nMOVE"]) {
+    assert.equal(runCommand(command).code, "INVALID_COMMAND");
+  }
+  assert.throws(() => parseParams("PLACE", 1), /Please enter valid position/);
+});
+test("CLI-compatible messages describe successful actions exactly", () => {
+  let state = runCommand("PLACE 1,2,EAST").state;
+  const moved = runCommand("MOVE", state);
+  assert.equal(moved.message, "Command success: Robot moved to 2,2,EAST");
+  state = moved.state;
+  const turned = runCommand("LEFT", state);
+  assert.equal(turned.message, "Command success: Robot now faces NORTH");
+  assert.equal(runCommand("REPORT", turned.state).message, "Command success: 2,2,NORTH");
 });

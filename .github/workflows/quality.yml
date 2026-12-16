@@ -29,9 +29,7 @@ jobs:
       - name: Unused-code inventory
         run: npm run check:unused
         continue-on-error: true
-      - name: Formatter baseline inventory (temporary until reviewed)
-        run: npm run format:check
-        continue-on-error: true
+      - run: npm run format:check
       - run: npm run web:build
       - run: node scripts/check-release.js
   behavior:
@@ -81,7 +79,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Audit high and critical findings
         run: node scripts/audit-dependencies.js --strict
-      - name: Advisory regression (migration inventory)
+      - name: Advisory regression gate
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
         run: node scripts/audit-dependencies.js --base "$BASE"
