@@ -93,12 +93,12 @@ test("board visual golden for Example C", async ({ page }) => {
 });
 
 for (const reducedMotion of ["no-preference", "reduce"]) {
-  test(`content paints without relying on panel animations (${reducedMotion})`, async ({
-    page,
-  }) => {
+  const name = `content paints without panel animations (${reducedMotion})`;
+  test(name, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { name: "Toy Robot" })).toBeVisible();
+    const heading = page.getByRole("heading", { name: "Toy Robot" });
+    await expect(heading).toBeVisible();
     const panels = page.locator(".panel");
     for (const panel of await panels.all()) {
       await expect(panel).toHaveCSS("opacity", "1");
